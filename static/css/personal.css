@@ -476,17 +476,33 @@ select:focus-visible {
   border-color: var(--global-divider-color);
 }
 .theme-mode {
-  flex-shrink: 0;
-  min-height: 44px;
-  max-width: 85px;
-  margin-left: 0.6rem;
-  padding: 0.4rem;
-  border: 1px solid var(--global-divider-color);
-  border-radius: 8px;
-  background: var(--global-bg-color);
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-left: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--global-text-color);
-  font: inherit;
-  font-size: 0.85rem;
+  cursor: pointer;
+}
+.theme-mode:hover {
+  color: var(--h-title-color);
+  background: var(--global-code-bg-color);
+}
+.theme-icon {
+  display: none;
+  width: 21px;
+  height: 21px;
+}
+:root:not([data-theme-mode]) .theme-icon-auto,
+:root[data-theme-mode="auto"] .theme-icon-auto,
+:root[data-theme-mode="light"] .theme-icon-light,
+:root[data-theme-mode="dark"] .theme-icon-dark {
+  display: block;
 }
 .page-skeleton,
 .skeleton-section-light,

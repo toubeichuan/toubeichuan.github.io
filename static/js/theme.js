@@ -4,6 +4,8 @@
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
   const normalize = (value) =>
     ["auto", "light", "dark"].includes(value) ? value : "auto";
+  const nextMode = { auto: "light", light: "dark", dark: "auto" };
+  const labels = { auto: "System", light: "Light", dark: "Dark" };
   let mode = "auto";
   let control;
   try {
@@ -17,7 +19,13 @@
       mode === "auto" ? (systemTheme.matches ? "dark" : "light") : mode;
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.themeMode = mode;
-    if (control) control.value = mode;
+    if (control) {
+      const next =
+        nextMode[mode] === "auto" ? "system theme" : `${nextMode[mode]} theme`;
+      const label = `Theme: ${labels[mode]}. Switch to ${next}`;
+      control.setAttribute("aria-label", label);
+      control.title = label;
+    }
   }
 
   applyTheme();
@@ -30,9 +38,9 @@
   document.addEventListener("DOMContentLoaded", () => {
     control = document.getElementById("theme-mode");
     if (!control) return;
-    control.value = mode;
-    control.addEventListener("change", () => {
-      mode = normalize(control.value);
+    applyTheme();
+    control.addEventListener("click", () => {
+      mode = nextMode[mode];
       try {
         window.localStorage.setItem(storageKey, mode);
       } catch {
