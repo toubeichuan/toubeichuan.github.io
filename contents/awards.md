@@ -1,0 +1,4 @@
+- **2025 · National Second Prize** — 8th China University Intelligent Robot Creative Competition
+- **2025 · Provincial Second Prize** — Hebei Undergraduate Engineering Practice and Innovation Competition (Smart Logistics) · **Team Leader**
+- **2024 · National First Prize** — 14th Bisheng Cup National Final
+- **2024 · National Second Prize** — 7th China University Intelligent Robot Creative Competition · **Team Leader**

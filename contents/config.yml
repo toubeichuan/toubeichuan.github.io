@@ -1,0 +1,51 @@
+title: Jianfeng Pang
+page-top-title: Jianfeng Pang
+backgrounds: []
+copyright-text: © 2026 Jianfeng Pang.
+github-link:
+  text: Academic Homepage Template
+  href: https://github.com/senli1073/academic-homepage-template
+license-link:
+  text: MIT License
+  href: https://github.com/senli1073/academic-homepage-template/blob/main/LICENSE
+sections:
+  - id: home
+    nav: About
+    title: About Me
+    href: "#home"
+  - id: education
+    nav: Education
+    title: Education
+    href: "#education"
+  - id: research
+    nav: Research
+    title: Research Paper
+    href: "#research"
+  - id: experience
+    nav: Experience
+    title: Experience
+    href: "#experience"
+  - id: projects
+    nav: Projects
+    title: Projects
+    href: "#projects"
+  - id: awards
+    nav: Awards
+    title: Honors & Awards
+    href: "#awards"
+  - id: skills
+    nav: Skills
+    title: Skills
+    href: "#skills"
+  - id: gallery
+    nav: Gallery
+    title: Gallery
+    href: "#gallery"
+
+profile:
+  name: Jianfeng Pang
+  affiliation: City University of Hong Kong (Dongguan)
+  location: Songshan Lake
+  email-display: toubeichuan [at] outlook.com
+  github: ""
+  scholar: ""

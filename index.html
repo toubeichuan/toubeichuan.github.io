@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Jianfeng Pang — Computer Science master’s student at City University of Hong Kong (Dongguan). Education, research, projects, and photography."
+    />
+    <meta name="author" content="Jianfeng Pang" />
+    <title id="title">Jianfeng Pang</title>
+    <script src="static/js/theme.js"></script>
+    <link rel="stylesheet" href="static/css/main.css" />
+    <link rel="stylesheet" href="static/css/personal.css" />
+    <link rel="stylesheet" href="assets/css/gallery.css" />
+    <script defer src="static/js/bootstrap.bundle.min.js"></script>
+    <script defer src="static/js/marked.min.js"></script>
+    <script defer src="static/js/js-yaml.min.js"></script>
+    <script defer src="static/js/scripts.js"></script>
+    <script defer src="static/js/gallery-init.js"></script>
+  </head>
+  <body id="page-top" class="site-loading">
+    <div id="page-skeleton" class="page-skeleton" aria-hidden="true">
+      <div class="skeleton-section skeleton-section-light">
+        <div class="container px-5">
+          <div class="skeleton-block skeleton-section-title"></div>
+          <div class="skeleton-block skeleton-line skeleton-line-long"></div>
+          <div class="skeleton-block skeleton-line"></div>
+          <div class="skeleton-block skeleton-line skeleton-line-short"></div>
+        </div>
+      </div>
+      <div class="skeleton-section skeleton-section-gray">
+        <div class="container px-5">
+          <div class="skeleton-block skeleton-section-title"></div>
+          <div class="skeleton-block skeleton-line skeleton-line-long"></div>
+          <div class="skeleton-block skeleton-line"></div>
+          <div class="skeleton-block skeleton-line skeleton-line-short"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation-->
+    <nav
+      class="header navbar navbar-expand-lg navbar-light fixed-top shadow-sm"
+      id="mainNav"
+    >
+      <div class="container px-5">
+        <a id="page-top-title" class="navbar-brand fw-bold" href="#page-top"
+          >&nbsp;</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarResponsive"
+          aria-controls="navbarResponsive"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          MENU
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+          <ul
+            id="navbar-items"
+            class="navbar-nav ms-auto me-4 my-3 my-lg-0"
+          ></ul>
+        </div>
+        <select id="theme-mode" class="theme-mode" aria-label="Color theme">
+          <option value="auto">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </nav>
+
+    <div class="page-layout container px-5">
+      <aside class="profile-sidebar" aria-label="Personal information">
+        <img
+          class="sidebar-photo"
+          src="static/assets/img/jianfeng-pang.png"
+          alt="Jianfeng Pang working on a Rubik’s cube-solving robot"
+          width="1254"
+          height="1254"
+          fetchpriority="high"
+        />
+        <p class="sidebar-name">
+          <span id="profile-name">Jianfeng Pang</span>
+        </p>
+        <p class="sidebar-affiliation" id="profile-affiliation">
+          City University of Hong Kong (Dongguan)
+        </p>
+        <ul class="profile-contact">
+          <li>
+            <img
+              src="static/assets/icons/location.svg"
+              alt=""
+              aria-hidden="true"
+              width="16"
+              height="16"
+            /><span id="profile-location">Songshan Lake</span>
+          </li>
+          <li>
+            <img
+              src="static/assets/icons/email.svg"
+              alt=""
+              aria-hidden="true"
+              width="16"
+              height="16"
+            /><span id="profile-email">toubeichuan [at] outlook.com</span>
+          </li>
+          <li id="profile-github-row" hidden>
+            <a id="profile-github" target="_blank" rel="noopener noreferrer"
+              ><img
+                src="static/assets/icons/github.svg"
+                alt=""
+                aria-hidden="true"
+                width="16"
+                height="16"
+              /><span>GitHub</span></a
+            >
+          </li>
+          <li id="profile-scholar-row" hidden>
+            <a id="profile-scholar" target="_blank" rel="noopener noreferrer"
+              ><img
+                src="static/assets/icons/scholar.svg"
+                alt=""
+                aria-hidden="true"
+                width="16"
+                height="16"
+              /><span>Google Scholar</span></a
+            >
+          </li>
+        </ul>
+      </aside>
+      <main id="sections"></main>
+    </div>
+    <template id="gallery-template"
+      ><div id="photo-gallery" data-source="_data/gallery.json">
+        <div class="gallery-toolbar" hidden>
+          <div
+            class="gallery-albums"
+            role="group"
+            aria-label="Photo albums"
+          ></div>
+          <p class="gallery-count" aria-live="polite"></p>
+        </div>
+        <div class="gallery-grid" aria-label="Photographs"></div>
+        <div class="gallery-empty" role="status">
+          <span class="gallery-empty-label">PHOTO JOURNAL</span>
+          <h2>A space for my photographs.</h2>
+          <p>The first collection is on its way.</p>
+        </div>
+        <button type="button" class="gallery-more" hidden>
+          Load more photographs
+        </button>
+        <noscript
+          ><p>JavaScript is required to browse photo collections.</p></noscript
+        >
+      </div>
+
+      <dialog
+        id="photo-viewer"
+        class="photo-viewer"
+        aria-label="Photograph viewer"
+      >
+        <div class="viewer-topbar">
+          <span class="viewer-position" aria-live="polite"></span>
+          <button
+            type="button"
+            class="viewer-close"
+            aria-label="Close photograph"
+          >
+            Close <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="viewer-stage">
+          <button
+            type="button"
+            class="viewer-prev"
+            aria-label="Previous photograph"
+          >
+            ←
+          </button>
+          <div class="viewer-image-wrap">
+            <img class="viewer-image" alt="" />
+            <p class="viewer-error" hidden>Unable to load this photograph.</p>
+          </div>
+          <button
+            type="button"
+            class="viewer-next"
+            aria-label="Next photograph"
+          >
+            →
+          </button>
+        </div>
+        <div class="viewer-caption">
+          <h2></h2>
+          <p></p>
+        </div>
+      </dialog>
+    </template>
+    <noscript
+      ><p class="container">
+        Please enable JavaScript to read the homepage.
+      </p></noscript
+    >
+
+    <!-- Footer-->
+    <footer class="bg-bottom text-center py-5">
+      <div class="container px-5">
+        <div class="text-white-50 small">
+          <div id="copyright-text" class="mb-2"></div>
+          <a
+            id="github-link"
+            href="https://github.com/senli1073/academic-homepage-template"
+            >Github</a
+          >
+          <span class="mx-1">&middot;</span>
+          <a
+            id="license-link"
+            href="https://github.com/senli1073/academic-homepage-template/blob/main/LICENSE"
+            >License</a
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
