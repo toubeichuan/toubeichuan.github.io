@@ -22,7 +22,7 @@ function renderProfile(profile = {}) {
     if (element && typeof profile[key] === "string")
       element.textContent = profile[key];
   }
-  for (const key of ["github", "scholar"]) {
+  for (const key of ["github", "scholar", "orcid"]) {
     const row = document.getElementById(`profile-${key}-row`);
     const link = document.getElementById(`profile-${key}`);
     if (!row || !link) continue;
@@ -329,7 +329,7 @@ function typesetMath() {
 }
 
 function loadConfig() {
-  return fetch(content_dir + config_file)
+  return fetch(content_dir + config_file + "?v=31fd51d122f8")
     .then((response) => {
       if (!response.ok) throw new Error("Content unavailable");
       return response.text();

@@ -11,13 +11,13 @@
     <title id="title">Jianfeng Pang</title>
     <script src="static/js/theme.js?v=94433faee725"></script>
     <link rel="stylesheet" href="static/css/main.css" />
-    <link rel="stylesheet" href="static/css/personal.css?v=570d1cd8df23" />
-    <link rel="stylesheet" href="assets/css/gallery.css" />
+    <link rel="stylesheet" href="static/css/personal.css?v=3bff2b0687fd" />
+    <link rel="stylesheet" href="assets/css/gallery.css?v=46f63b403335" />
     <script defer src="static/js/bootstrap.bundle.min.js"></script>
     <script defer src="static/js/marked.min.js"></script>
     <script defer src="static/js/js-yaml.min.js"></script>
-    <script defer src="static/js/scripts.js"></script>
-    <script defer src="static/js/gallery-init.js"></script>
+    <script defer src="static/js/scripts.js?v=7a668491799d"></script>
+    <script defer src="static/js/gallery-init.js?v=3ba6553b8cd6"></script>
   </head>
   <body id="page-top" class="site-loading">
     <div id="page-skeleton" class="page-skeleton" aria-hidden="true">
@@ -182,18 +182,26 @@
               /><span>Google Scholar</span></a
             >
           </li>
+          <li id="profile-orcid-row" hidden>
+            <a id="profile-orcid" target="_blank" rel="noopener noreferrer">
+              <img
+                class="orcid-icon"
+                src="static/assets/icons/orcid.svg"
+                alt=""
+                aria-hidden="true"
+                width="16"
+                height="16"
+              />
+              <span>ORCID</span>
+            </a>
+          </li>
         </ul>
       </aside>
       <main id="sections"></main>
     </div>
     <template id="gallery-template"
-      ><div id="photo-gallery" data-source="_data/gallery.json">
+      ><div id="photo-gallery" data-source="_data/gallery.json?v=3d46578efad9">
         <div class="gallery-toolbar" hidden>
-          <div
-            class="gallery-albums"
-            role="group"
-            aria-label="Photo albums"
-          ></div>
           <p class="gallery-count" aria-live="polite"></p>
         </div>
         <div class="gallery-grid" aria-label="Photographs"></div>

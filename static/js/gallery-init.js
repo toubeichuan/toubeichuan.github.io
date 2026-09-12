@@ -6,7 +6,7 @@ document.addEventListener(
     if (!mount || !template || mount.children.length) return;
     mount.append(template.content.cloneNode(true));
     try {
-      await import("../../assets/js/gallery.js");
+      await import("../../assets/js/gallery.js?v=e7ee20d024dd");
     } catch (error) {
       console.error(error);
       mount.querySelector(".gallery-empty h2").textContent =

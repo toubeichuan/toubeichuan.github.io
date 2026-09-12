@@ -1,4 +1,4 @@
-import { normalizePhotos, selectAlbum, pageOf } from "./gallery-model.mjs";
+import { normalizePhotos, pageOf } from "./gallery-model.mjs?v=7130bfa2c66c";
 
 const root = document.querySelector("#photo-gallery");
 if (root) {
@@ -6,7 +6,6 @@ if (root) {
   const more = root.querySelector(".gallery-more");
   const empty = root.querySelector(".gallery-empty");
   const toolbar = root.querySelector(".gallery-toolbar");
-  const albums = root.querySelector(".gallery-albums");
   const count = root.querySelector(".gallery-count");
   const dialog = document.querySelector("#photo-viewer");
   const largeImage = dialog.querySelector(".viewer-image");
@@ -34,7 +33,6 @@ if (root) {
       `${index + 1} / ${filtered.length}`;
     dialog.querySelector(".viewer-caption h2").textContent = photo.title;
     dialog.querySelector(".viewer-caption p").textContent = [
-      photo.album,
       photo.location,
       photo.date,
     ]
@@ -102,8 +100,8 @@ if (root) {
     count.textContent = `${loaded} of ${filtered.length} photographs`;
   }
 
-  function setAlbum(album) {
-    filtered = selectAlbum(all, album);
+  function showCollection() {
+    filtered = all;
     loaded = 0;
     grid.replaceChildren();
     empty.hidden = filtered.length > 0;
@@ -181,22 +179,7 @@ if (root) {
     .then((data) => {
       all = normalizePhotos(data);
       toolbar.hidden = all.length === 0;
-      const names = [...new Set(all.map((photo) => photo.album))];
-      if (names.length > 1) {
-        [null, ...names].forEach((name) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = name === null ? "All photographs" : name;
-          button.setAttribute("aria-pressed", String(name === null));
-          button.addEventListener("click", () => {
-            for (const child of albums.children)
-              child.setAttribute("aria-pressed", String(child === button));
-            setAlbum(name);
-          });
-          albums.append(button);
-        });
-      }
-      setAlbum(null);
+      showCollection();
     })
     .catch(() => {
       empty.hidden = false;

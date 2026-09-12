@@ -520,6 +520,10 @@ select:focus-visible {
 .profile-contact img {
   filter: var(--icon-filter);
 }
+.profile-contact img.orcid-icon {
+  filter: none;
+  opacity: 1;
+}
 @media (max-width: 991px) {
   #mainNav .navbar-brand {
     margin-right: auto;

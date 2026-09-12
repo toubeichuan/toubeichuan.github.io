@@ -37,15 +37,15 @@
   white-space: nowrap;
 }
 .gallery-grid {
-  columns: 3;
-  column-gap: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
 }
 .photo-card {
-  display: inline-block;
+  min-width: 0;
   width: 100%;
-  margin: 0 0 1.25rem;
-  break-inside: avoid;
-  vertical-align: top;
+  margin: 0;
 }
 .photo-card button {
   display: block;
@@ -213,12 +213,12 @@
 }
 @media (max-width: 800px) {
   .gallery-grid {
-    columns: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 500px) {
   .gallery-grid {
-    columns: 1;
+    grid-template-columns: minmax(0, 1fr);
   }
   .gallery-toolbar {
     align-items: flex-start;
