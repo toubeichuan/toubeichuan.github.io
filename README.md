@@ -1,3 +1,3 @@
 # Jianfeng Pang Personal Homepage
 
-[MIT License](LICENSE)
+Based on [Academic Homepage Template](https://github.com/senli1073/academic-homepage-template) · [MIT License](LICENSE)
