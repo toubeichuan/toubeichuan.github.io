@@ -353,6 +353,9 @@ select:focus-visible {
   color: var(--global-text-color-light);
 }
 .profile-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -361,20 +364,21 @@ select:focus-visible {
 }
 .profile-contact li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  min-height: 28px;
   gap: 0.7rem;
-  margin-bottom: 0.85rem;
+  margin: 0;
   overflow-wrap: anywhere;
 }
 .profile-contact li > img,
 .profile-contact a > img {
   flex: 0 0 16px;
-  margin-top: 0.15rem;
+  margin-top: 0;
   opacity: 0.7;
 }
 .profile-contact a {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.7rem;
   color: var(--global-text-color);
   text-decoration: none;
@@ -439,9 +443,6 @@ select:focus-visible {
   .sidebar-affiliation,
   .profile-contact {
     grid-column: 2;
-  }
-  .profile-contact li {
-    margin-bottom: 0.6rem;
   }
 }
 @media (max-width: 480px) {
