@@ -329,7 +329,7 @@ function typesetMath() {
 }
 
 function loadConfig() {
-  return fetch(content_dir + config_file + "?v=01752ec4a08e")
+  return fetch(content_dir + config_file + "?v=b15cfd3aee76")
     .then((response) => {
       if (!response.ok) throw new Error("Content unavailable");
       return response.text();

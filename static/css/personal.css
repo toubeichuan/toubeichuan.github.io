@@ -539,3 +539,8 @@ select:focus-visible {
     order: 4;
   }
 }
+
+#mainNav #page-top-title {
+  cursor: default;
+  color: var(--global-text-color);
+}
