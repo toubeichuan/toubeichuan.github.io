@@ -339,7 +339,7 @@ function typesetMath() {
 }
 
 function loadConfig() {
-  return fetch(content_dir + config_file + "?v=b15cfd3aee76")
+  return fetch(content_dir + config_file + "?v=00f86cd09ed1")
     .then((response) => {
       if (!response.ok) throw new Error("Content unavailable");
       return response.text();
@@ -388,8 +388,10 @@ function getConfiguredSections(yml) {
   });
 }
 
+const contentVersion = "52681e738a98";
+
 function loadMarkdownSection(name) {
-  return fetch(content_dir + name + ".md")
+  return fetch(content_dir + name + ".md?v=" + contentVersion)
     .then((response) => {
       if (!response.ok) throw new Error("Content unavailable");
       return response.text();

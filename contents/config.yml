@@ -27,10 +27,6 @@ sections:
     nav: Awards
     title: Honors & Awards
     href: "#awards"
-  - id: skills
-    nav: Skills
-    title: Skills
-    href: "#skills"
   - id: gallery
     nav: Gallery
     title: Gallery
