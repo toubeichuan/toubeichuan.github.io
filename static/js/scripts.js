@@ -142,9 +142,19 @@ function activateScrollSpy() {
   if (mainNav) {
     new bootstrap.ScrollSpy(document.body, {
       target: "#mainNav",
-      offset: 74,
+      offset: 108,
     });
   }
+}
+
+function bindNavbarScrollState() {
+  const mainNav = document.getElementById("mainNav");
+  if (!mainNav) return;
+  const sync = () => {
+    mainNav.classList.toggle("nav-scrolled", window.scrollY > 12);
+  };
+  sync();
+  window.addEventListener("scroll", sync, { passive: true });
 }
 
 function bindResponsiveNavbar() {
@@ -407,7 +417,7 @@ function markSiteReady() {
   document.body.classList.remove("site-loading");
   document.body.classList.add("site-ready");
   document.dispatchEvent(new Event("homepage:ready"));
-  if (location.hash) {
+  if (location.hash && location.hash !== "#gallery") {
     requestAnimationFrame(() => {
       const target = document.getElementById(
         decodeURIComponent(location.hash.slice(1)),
@@ -430,6 +440,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       renderSections(sections);
       initBackgroundSlideshow(yml);
       bindResponsiveNavbar();
+      bindNavbarScrollState();
 
       return Promise.all(getConfiguredSections(yml).map(loadMarkdownSection));
     })
