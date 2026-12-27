@@ -388,7 +388,7 @@ function getConfiguredSections(yml) {
   });
 }
 
-const contentVersion = "52681e738a98";
+const contentVersion = "ec317d1057ad";
 
 function loadMarkdownSection(name) {
   return fetch(content_dir + name + ".md?v=" + contentVersion)

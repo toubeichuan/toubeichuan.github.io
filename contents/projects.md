@@ -8,7 +8,6 @@
       <a class="media-frame" href="static/assets/img/projects/cube-solving-robot.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open full-size photograph of the Rubik’s cube-solving robot">
         <img src="static/assets/img/projects/cube-solving-robot.jpg" alt="Rubik’s cube-solving robot with a mechanical gripper, cameras, and ring lights" width="1086" height="724" loading="lazy" decoding="async">
       </a>
-      <figcaption>Four-camera rig with ring lights and STM32-driven gripper.</figcaption>
     </figure>
     <div class="project-description">
       <h4 class="project-label">System</h4>
@@ -37,7 +36,6 @@
       <a class="media-frame media-frame-studio" href="static/assets/img/projects/logistics-robot.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size rendering of the logistics robot">
         <img src="static/assets/img/projects/logistics-robot.png" alt="CAD rendering of the logistics robot with a lifting mechanism, gripper, and mobile platform" width="2160" height="1078" loading="lazy" decoding="async">
       </a>
-      <figcaption>CAD design for the engineering practice competition.</figcaption>
     </figure>
     <div class="project-description">
       <h4 class="project-label">System</h4>
