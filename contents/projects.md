@@ -34,7 +34,10 @@
   <div class="project-content">
     <figure class="project-figure project-figure-studio">
       <a class="media-frame media-frame-studio" href="static/assets/img/projects/logistics-robot.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size rendering of the logistics robot">
-        <img src="static/assets/img/projects/logistics-robot.png" alt="CAD rendering of the logistics robot with a lifting mechanism, gripper, and mobile platform" width="2160" height="1078" loading="lazy" decoding="async">
+        <picture>
+          <source srcset="static/assets/img/projects/logistics-robot.webp" type="image/webp">
+          <img src="static/assets/img/projects/logistics-robot.png" alt="CAD rendering of the logistics robot with a lifting mechanism, gripper, and mobile platform" width="1400" height="699" loading="lazy" decoding="async">
+        </picture>
       </a>
     </figure>
     <div class="project-description">

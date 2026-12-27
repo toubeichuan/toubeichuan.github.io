@@ -1,5 +1,5 @@
 import { normalizePhotos, pageOf } from "./gallery-model.mjs?v=7130bfa2c66c";
-import { createCinemaRenderer } from "./gallery-webgl.mjs?v=73323ea00a8d";
+import { createCinemaRenderer } from "./gallery-webgl.mjs?v=2681557e75d4";
 
 const root = document.querySelector("#photo-gallery");
 if (root) {
@@ -40,6 +40,8 @@ if (root) {
   let inFitMode = false;
   let indexOpen = false;
   let wheelCooldown = 0;
+  let filmstripBuilt = false;
+  let indexGridBuilt = false;
 
   const localURL = (path) =>
     new URL(path.replace(/^\//, ""), new URL("./", location.href)).href;
@@ -99,8 +101,23 @@ if (root) {
   }
 
   function updateFallbackBackground(photo) {
-    if (!fallbackBg || !photo) return;
-    fallbackBg.style.backgroundImage = `url("${localURL(photo.src)}")`;
+    // Skip entirely when WebGL is active so the browser never downloads a duplicate full-res background!
+    if (renderer || !fallbackBg || !photo) return;
+    const url = inGalleryMode ? photo.src : photo.thumbnail;
+    fallbackBg.style.backgroundImage = `url("${localURL(url)}")`;
+  }
+
+  function updateCountBadges() {
+    const inlineCountEl = document.getElementById("gallery-inline-count");
+    const countText =
+      loaded > 0 && loaded < filtered.length
+        ? `${loaded} of ${filtered.length} photographs`
+        : `${filtered.length} photographs`;
+    if (count) count.textContent = countText;
+    if (inlineCountEl) {
+      inlineCountEl.textContent = countText;
+      inlineCountEl.hidden = filtered.length === 0;
+    }
   }
 
   function setForegroundInert(isInert) {
@@ -183,6 +200,10 @@ if (root) {
   function setIndexDrawerOpen(open) {
     indexOpen = Boolean(open);
     if (!indexDrawer) return;
+    if (indexOpen && !indexGridBuilt && filtered.length) {
+      indexGridBuilt = true;
+      appendPage();
+    }
     indexDrawer.hidden = !indexOpen;
     document.body.classList.toggle("gallery-index-open", indexOpen);
     indexBtn?.setAttribute("aria-expanded", indexOpen ? "true" : "false");
@@ -205,6 +226,10 @@ if (root) {
   }
 
   function enterGalleryMode({ updateHash = true, photoIndex = null } = {}) {
+    if (!filmstripBuilt && filtered.length) {
+      filmstripBuilt = true;
+      renderFilmstrip(filtered);
+    }
     if (photoIndex !== null && filtered.length) {
       const dir = photoIndex >= active ? 1 : -1;
       selectCinemaPhoto(photoIndex, { direction: dir });
@@ -217,6 +242,7 @@ if (root) {
     setForegroundInert(true);
     syncNavActiveForGallery(true);
     renderer?.setGalleryMode(true);
+    updateFallbackBackground(filtered[active]);
 
     if (updateHash && location.hash !== "#gallery") {
       history.pushState({ galleryMode: true }, "", "#gallery");
@@ -389,24 +415,22 @@ if (root) {
     grid.append(fragment);
     loaded += batch.length;
     more.hidden = loaded >= filtered.length;
-    const countText =
-      loaded >= filtered.length
-        ? `${filtered.length} photographs`
-        : `${loaded} of ${filtered.length} photographs`;
-    if (count) count.textContent = countText;
-    if (inlineCount) {
-      inlineCount.textContent = countText;
-      inlineCount.hidden = filtered.length === 0;
-    }
+    updateCountBadges();
   }
 
   function showCollection() {
     filtered = all;
     loaded = 0;
+    filmstripBuilt = false;
+    indexGridBuilt = false;
     grid.replaceChildren();
     empty.hidden = filtered.length > 0;
-    appendPage();
-    renderFilmstrip(filtered);
+    // Defer building hidden filmstrip & index grid DOM until Gallery Mode is opened.
+    if (inGalleryMode) {
+      filmstripBuilt = true;
+      renderFilmstrip(filtered);
+    }
+    updateCountBadges();
     syncActiveUI(active);
   }
 
@@ -562,6 +586,8 @@ if (root) {
     appendPage();
     grid.children[oldCount]?.querySelector("button")?.focus();
   });
+
+  document.addEventListener("homepage:ready", updateCountBadges, { once: true });
 
   bindCinemaInteractions();
 

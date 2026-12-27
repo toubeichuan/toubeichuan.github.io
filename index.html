@@ -10,14 +10,36 @@
     <meta name="author" content="Jianfeng Pang" />
     <title id="title">Jianfeng Pang</title>
     <script src="static/js/theme.js?v=94433faee725"></script>
+    <link rel="stylesheet" href="static/css/styles.css" />
     <link rel="stylesheet" href="static/css/main.css" />
-    <link rel="stylesheet" href="static/css/personal.css?v=d0389503555b" />
-    <link rel="stylesheet" href="assets/css/gallery.css?v=f29021a9b55c" />
+    <link rel="stylesheet" href="static/css/personal.css?v=005c8b2df9e4" />
+    <link rel="stylesheet" href="assets/css/gallery.css?v=8dde8f56f1ec" />
+    <link
+      rel="preload"
+      as="fetch"
+      href="contents/config.yml?v=00f86cd09ed1"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      as="fetch"
+      href="_data/gallery.json?v=2ae60b44abd7"
+      crossorigin="anonymous"
+    />
+    <link rel="modulepreload" href="assets/js/gallery.js?v=d0a6dca5faf2" />
+    <link
+      rel="modulepreload"
+      href="assets/js/gallery-model.mjs?v=7130bfa2c66c"
+    />
+    <link
+      rel="modulepreload"
+      href="assets/js/gallery-webgl.mjs?v=2681557e75d4"
+    />
     <script defer src="static/js/bootstrap.bundle.min.js"></script>
     <script defer src="static/js/marked.min.js"></script>
     <script defer src="static/js/js-yaml.min.js"></script>
-    <script defer src="static/js/scripts.js?v=af0cf7fc59bd"></script>
-    <script defer src="static/js/gallery-init.js?v=028b25f23431"></script>
+    <script defer src="static/js/scripts.js?v=bd0ec05ee819"></script>
+    <script defer src="static/js/gallery-init.js?v=2aba7fab2843"></script>
   </head>
   <body id="page-top" class="site-loading">
     <!-- Full-Bleed WebGL Cinema Gallery Stage (ambient optical bokeh behind page -> razor-sharp fullscreen cinema in Gallery Mode) -->
@@ -140,14 +162,21 @@
     <div class="page-layout container px-5">
       <aside class="profile-sidebar" aria-label="Personal information">
         <div class="sidebar-photo-frame">
-          <img
-            class="sidebar-photo"
-            src="static/assets/img/jianfeng-pang.png"
-            alt="Jianfeng Pang working on a Rubik’s cube-solving robot"
-            width="1254"
-            height="1254"
-            fetchpriority="high"
-          />
+          <picture>
+            <source
+              srcset="static/assets/img/jianfeng-pang.webp"
+              type="image/webp"
+            />
+            <img
+              class="sidebar-photo"
+              src="static/assets/img/jianfeng-pang.png"
+              alt="Jianfeng Pang working on a Rubik’s cube-solving robot"
+              width="640"
+              height="640"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </picture>
         </div>
         <p class="sidebar-name">
           <span id="profile-name">Jianfeng Pang</span>

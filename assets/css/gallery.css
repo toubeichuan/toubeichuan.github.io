@@ -28,7 +28,7 @@ body.gallery-mode .gallery-stage {
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 700ms ease;
+  transition: opacity 280ms ease;
 }
 
 .gallery-webgl-canvas.is-ready {

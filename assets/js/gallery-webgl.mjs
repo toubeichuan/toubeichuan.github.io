@@ -1,12 +1,9 @@
 /**
  * Pure-vanilla WebGL full-bleed cinema photography renderer.
- * Features:
- *  - Aspect-ratio-preserving cover sampling (zero distortion on any viewport)
- *  - 16-tap golden-angle optical bokeh blur (smoothly racks 1.0 -> 0.0 on Gallery entry)
- *  - Procedural fBM liquid refraction + subtle optical prism dispersion transitions
- *  - Gentle Ken Burns breathing motion + spring-damped pointer parallax & drag warp
- *  - Subtle 35mm film grain & optical vignette + adaptive Light/Dark theme veil
- *  - Automatic background upgrade from 960w preview to full 2560w texture
+ * Performance-engineered:
+ *  - Reading Mode: uses lightweight 480w preview at 0.5x canvas scale + auto-pauses RAF once settled (0% idle GPU)
+ *  - Gallery Mode: switches immediately to native Retina (up to 2x DPR) + full 2560px textures with zero compression loss
+ *  - Smooth 24-tap golden-angle optical bokeh, procedural fBM liquid refraction + chromatic dispersion, Fit/Fill mode
  */
 
 const VERTEX_SHADER = `
@@ -41,7 +38,6 @@ const FRAGMENT_SHADER = `
   uniform float uVeilAlpha;     // veil opacity in reading mode (fades to 0 in gallery)
   uniform vec3  uBgColor;       // letterbox color when in contain fit mode
 
-  // Hash & smooth 2D value noise for organic optical displacement
   float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
@@ -71,7 +67,6 @@ const FRAGMENT_SHADER = `
     return v;
   }
 
-  // Cover UV (fills 100% viewport with subtle Ken Burns zoom & parallax)
   vec2 coverUv(vec2 uv, vec2 res, vec2 imgSize, float extraScale, vec2 pan) {
     float screenAspect = res.x / max(res.y, 1.0);
     float imgAspect = imgSize.x / max(imgSize.y, 1.0);
@@ -85,7 +80,6 @@ const FRAGMENT_SHADER = `
     return clamp(centered, 0.002, 0.998);
   }
 
-  // Contain UV (shows 100% uncropped frame with subtle margin)
   vec2 containUv(vec2 uv, vec2 res, vec2 imgSize, out float insideMask) {
     float screenAspect = res.x / max(res.y, 1.0);
     float imgAspect = imgSize.x / max(imgSize.y, 1.0);
@@ -95,7 +89,6 @@ const FRAGMENT_SHADER = `
     } else {
       scale.y = imgAspect / screenAspect;
     }
-    // Slight breathing padding around uncropped frame in contain mode
     vec2 centered = (uv - 0.5) * scale * 1.14 + 0.5;
     vec2 inBounds = step(vec2(0.0), centered) * step(centered, vec2(1.0));
     insideMask = inBounds.x * inBounds.y;
@@ -112,7 +105,6 @@ const FRAGMENT_SHADER = `
     vec3 acc = texture2D(tex, uv).rgb;
     float weightSum = 1.0;
 
-    // 24 spiral Vogel disk taps for silky f/1.2 optical lens bokeh
     const float GOLDEN_ANGLE = 2.39996323;
     for (int i = 1; i <= 24; i++) {
       float fi = float(i);
@@ -127,27 +119,22 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    // Flip Y for standard image coordinates
     vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
 
-    // Calm, near-still optical presence in Reading Mode (resume-first focus);
-    // razor-sharp minimal scale in Gallery Mode so 2.5K pixels stay native crisp.
-    float motionMix = mix(0.25, 1.0, uGalleryMode);
-    float breath = 1.014 + 0.01 * sin(uTime * 0.14) * motionMix + uBlur * 0.05;
-    float parallaxStrength = mix(0.0025, 0.011, uGalleryMode) * (1.0 - uFitMode);
+    // Still & calm in Reading Mode; gentle breathing + parallax only in Gallery Mode.
+    float breath = 1.014 + 0.01 * sin(uTime * 0.14) * uGalleryMode + uBlur * 0.05;
+    float parallaxStrength = 0.011 * uGalleryMode * (1.0 - uFitMode);
     vec2 pan = vec2(
-      sin(uTime * 0.09) * 0.007 * motionMix + uMouse.x * parallaxStrength - uDrag * 0.045,
-      cos(uTime * 0.08) * 0.005 * motionMix + uMouse.y * parallaxStrength * 0.75
+      sin(uTime * 0.09) * 0.007 * uGalleryMode + uMouse.x * parallaxStrength - uDrag * 0.045,
+      cos(uTime * 0.08) * 0.005 * uGalleryMode + uMouse.y * parallaxStrength * 0.75
     );
 
-    // Tactile subtle perspective curve during active horizontal drag
     float dragStrength = abs(uDrag);
     if (dragStrength > 0.001 && uFitMode < 0.5) {
       float curve = (uv.y - 0.5) * (uv.y - 0.5);
       uv.x += uDrag * 0.032 * (0.45 - curve);
     }
 
-    // Procedural fBM liquid refraction displacement during transition
     float p = clamp(uProgress, 0.0, 1.0);
     float waveEnvelope = sin(p * 3.14159265);
     vec2 flowCoord = uv * vec2(2.6, 1.9) + vec2(uTime * 0.08, p * 1.15 * uDirection);
@@ -155,11 +142,9 @@ const FRAGMENT_SHADER = `
     float n2 = fbm(flowCoord + vec2(3.1, -1.8)) - 0.5;
     vec2 disp = vec2(n1, n2) * 0.068 * waveEnvelope;
 
-    // Directional sweep push so transition feels tactile & liquid
     vec2 pushA = vec2(-uDirection * p * 0.055, 0.0) + disp * (0.65 + 0.5 * p);
     vec2 pushB = vec2(uDirection * (1.0 - p) * 0.055, 0.0) - disp * (1.15 - 0.5 * p);
 
-    // Subtle optical glass chromatic dispersion only at mid-transition
     float chroma = 0.0055 * waveEnvelope * (1.0 - uBlur * 0.65);
 
     vec3 colA;
@@ -194,26 +179,20 @@ const FRAGMENT_SHADER = `
       }
     }
 
-    // Smooth organic melt blend driven by fBM wave
     float dissolveMask = smoothstep(0.0, 1.0, clamp(p * 1.28 - 0.14 + n1 * 0.28 * waveEnvelope, 0.0, 1.0));
     vec3 color = mix(colA, colB, dissolveMask);
 
-    // Rich saturation boost in soft bokeh reading mode so alpine hues glow softly behind veil
     float luma = dot(color, vec3(0.299, 0.587, 0.114));
     color = mix(vec3(luma), color, 1.0 + uBlur * 0.2);
 
-    // Subtle cinema optical vignette (helps floating UI legibility without muddying center)
     float dist = length((vUv - 0.5) * vec2(1.18, 1.0));
     float vignette = smoothstep(0.32, 1.05, dist);
     color *= mix(1.0, 1.0 - vignette * 0.26, uGalleryMode * (1.0 - uFitMode * 0.5));
 
-    // Adaptive Light/Dark reading veil (dissolves cleanly to 0.0 in Cinema Gallery Mode)
     float activeVeil = uVeilAlpha * (1.0 - uGalleryMode);
-    // Slightly gentler veil near center-right / margins so painterly tones breathe nicely
     float radialVeil = clamp(activeVeil + vignette * 0.08 * (1.0 - uGalleryMode), 0.0, 0.92);
     color = mix(color, uVeilColor, radialVeil);
 
-    // Ultra-fine 35mm film grain to eliminate 8-bit sky banding
     float grain = (hash21(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.016;
     color += grain * (0.45 + 0.55 * uGalleryMode);
 
@@ -260,7 +239,6 @@ function createTexture(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  // 1x1 neutral alpine placeholder pixel before first image arrives
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -342,7 +320,6 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
   const texA = createTexture(gl);
   const texB = createTexture(gl);
 
-  // Cache loaded HTMLImageElements by URL
   const imageCache = new Map();
   let photos = [];
   let currentIndex = 0;
@@ -350,13 +327,12 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
   let imgSizeA = [1600, 1067];
   let imgSizeB = [1600, 1067];
 
-  // Animated state with smooth spring interpolation
   const state = {
     time: 0,
     progress: 1,
     direction: 1,
     transitionStart: 0,
-    transitionDuration: reducedMotion ? 180 : 920,
+    transitionDuration: reducedMotion ? 180 : 900,
     isTransitioning: false,
 
     blur: 1,
@@ -375,8 +351,8 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
 
     veilColor: [0.972, 0.972, 0.96],
     targetVeilColor: [0.972, 0.972, 0.96],
-    veilAlpha: 0.72,
-    targetVeilAlpha: 0.72,
+    veilAlpha: 0.76,
+    targetVeilAlpha: 0.76,
     bgColor: [0.06, 0.075, 0.1],
     targetBgColor: [0.06, 0.075, 0.1],
   };
@@ -385,15 +361,34 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
   let lastFrame = performance.now();
   let isDark = false;
   let hasFirstTexture = false;
+  let dirty = true;
+
+  function desiredScale() {
+    // Half-res while heavily bokeh-blurred in Reading Mode (16x fewer pixels on Retina, identical visual softness);
+    // full native Retina (up to 2x DPR) in Gallery Mode for razor-sharp 2.5K photography.
+    if (state.targetGalleryMode > 0.5 || state.blur < 0.65) {
+      return Math.min(window.devicePixelRatio || 1, 2);
+    }
+    return 0.5;
+  }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(1, Math.floor(window.innerWidth * dpr));
-    const height = Math.max(1, Math.floor(window.innerHeight * dpr));
+    const scale = desiredScale();
+    const width = Math.max(1, Math.floor(window.innerWidth * scale));
+    const height = Math.max(1, Math.floor(window.innerHeight * scale));
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
       gl.viewport(0, 0, width, height);
+      dirty = true;
+    }
+  }
+
+  function wake() {
+    dirty = true;
+    if (!rafId) {
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(render);
     }
   }
 
@@ -408,6 +403,12 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
       state.targetVeilAlpha = 0.76;
       state.targetBgColor = [0.07, 0.082, 0.102];
     }
+    wake();
+  }
+
+  function getAmbientUrl(photo) {
+    // 480w (~25KB) is indistinguishable behind a 24-tap optical bokeh lens and makes first paint instant.
+    return photo.thumbnail || photo.src;
   }
 
   function getPreviewUrl(photo) {
@@ -428,8 +429,7 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
   function promoteFullRes(index) {
     const photo = photos[index];
     if (!photo) return;
-    const fullUrl = photo.src;
-    fetchCached(fullUrl)
+    fetchCached(photo.src)
       .then((img) => {
         if (currentIndex !== index) return;
         uploadImage(gl, texB, img);
@@ -441,17 +441,17 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
           uploadImage(gl, texA, img);
           imgSizeA = [...imgSizeB];
         }
+        wake();
       })
       .catch(() => {});
   }
 
   function preloadNeighbors(index, highRes = false) {
-    if (!photos.length) return;
+    if (!photos.length || !highRes) return;
     const nextIdx = (index + 1) % photos.length;
     const prevIdx = (index - 1 + photos.length) % photos.length;
-    const pickUrl = (p) => (highRes ? p.src : getPreviewUrl(p));
-    fetchCached(pickUrl(photos[nextIdx])).catch(() => {});
-    fetchCached(pickUrl(photos[prevIdx])).catch(() => {});
+    fetchCached(photos[nextIdx].src).catch(() => {});
+    fetchCached(photos[prevIdx].src).catch(() => {});
   }
 
   async function setPhotos(photoList, startIndex = 0) {
@@ -459,18 +459,24 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
     if (!photos.length) return;
     currentIndex = Math.max(0, Math.min(startIndex, photos.length - 1));
     const first = photos[currentIndex];
+    const inCinema = state.targetGalleryMode > 0.5;
     try {
-      const img = await fetchCached(getPreviewUrl(first));
+      const img = await fetchCached(
+        inCinema ? first.src : getAmbientUrl(first),
+      );
       uploadImage(gl, texA, img);
       uploadImage(gl, texB, img);
-      imgSizeA = [img.naturalWidth || first.width, img.naturalHeight || first.height];
+      imgSizeA = [
+        img.naturalWidth || first.width,
+        img.naturalHeight || first.height,
+      ];
       imgSizeB = [...imgSizeA];
       state.progress = 1;
       hasFirstTexture = true;
       canvas.classList.add("is-ready");
-      preloadNeighbors(currentIndex);
-      if (state.targetGalleryMode > 0.5) {
-        promoteFullRes(currentIndex);
+      wake();
+      if (inCinema) {
+        preloadNeighbors(currentIndex, true);
       }
     } catch (err) {
       console.warn(err);
@@ -480,41 +486,37 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
   async function goTo(index, { direction = 1, immediate = false } = {}) {
     if (!photos.length) return;
     const normalized = ((index % photos.length) + photos.length) % photos.length;
+    const inCinema = state.targetGalleryMode > 0.5;
     if (normalized === currentIndex && hasFirstTexture && !state.isTransitioning) {
-      if (state.targetGalleryMode > 0.5) promoteFullRes(normalized);
+      if (inCinema) promoteFullRes(normalized);
       return;
     }
 
     pendingIndex = normalized;
     const targetPhoto = photos[normalized];
-    const inCinema = state.targetGalleryMode > 0.5;
-    // In Gallery Mode load full 2560px resolution directly so photos are razor-sharp on Retina displays.
     const preferredUrl = inCinema
       ? targetPhoto.src
-      : getPreviewUrl(targetPhoto);
+      : getAmbientUrl(targetPhoto);
 
     let nextImg;
     try {
       nextImg = await fetchCached(preferredUrl);
     } catch {
-      if (inCinema) {
-        try {
-          nextImg = await fetchCached(getPreviewUrl(targetPhoto));
-        } catch {
-          return;
-        }
-      } else {
+      try {
+        nextImg = await fetchCached(getPreviewUrl(targetPhoto));
+      } catch {
         return;
       }
     }
     if (pendingIndex !== normalized) return;
 
-    // Copy previous B into A before starting next transition
     if (hasFirstTexture) {
       const prevPhoto = photos[currentIndex];
       const prevUrl = imageCache.has(prevPhoto.src)
         ? prevPhoto.src
-        : getPreviewUrl(prevPhoto);
+        : imageCache.has(getPreviewUrl(prevPhoto))
+          ? getPreviewUrl(prevPhoto)
+          : getAmbientUrl(prevPhoto);
       try {
         const prevImg = await fetchCached(prevUrl);
         uploadImage(gl, texA, prevImg);
@@ -548,6 +550,7 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
       state.isTransitioning = true;
     }
 
+    wake();
     preloadNeighbors(currentIndex, inCinema);
     if (inCinema && preferredUrl !== targetPhoto.src) {
       promoteFullRes(currentIndex);
@@ -563,27 +566,47 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
       promoteFullRes(currentIndex);
       preloadNeighbors(currentIndex, true);
     }
+    wake();
   }
 
   function setFitMode(contain) {
     state.targetFitMode = contain ? 1 : 0;
+    wake();
   }
 
   function setPointer(nx, ny) {
+    if (state.targetGalleryMode < 0.5) return;
     state.targetMouseX = Math.max(-1, Math.min(1, nx));
     state.targetMouseY = Math.max(-1, Math.min(1, ny));
+    wake();
   }
 
   function setDrag(amount) {
     state.targetDrag = Math.max(-1, Math.min(1, amount));
+    wake();
   }
 
   function easeOutQuart(t) {
     return 1 - Math.pow(1 - t, 4);
   }
 
+  function isSettledInReadingMode() {
+    if (state.targetGalleryMode > 0.5 || state.isTransitioning) return false;
+    const eps = 0.0025;
+    if (Math.abs(state.blur - state.targetBlur) > eps) return false;
+    if (Math.abs(state.galleryMode - state.targetGalleryMode) > eps) return false;
+    if (Math.abs(state.veilAlpha - state.targetVeilAlpha) > eps) return false;
+    if (Math.abs(state.drag - state.targetDrag) > eps) return false;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(state.veilColor[i] - state.targetVeilColor[i]) > eps) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function render(now) {
-    rafId = requestAnimationFrame(render);
+    rafId = 0;
     if (document.hidden) {
       lastFrame = now;
       return;
@@ -592,17 +615,17 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
 
-    if (!reducedMotion) {
+    if (!reducedMotion && state.targetGalleryMode > 0.5) {
       state.time += dt;
     }
 
-    const lerpRate = reducedMotion ? 1 : 1 - Math.exp(-dt * 6.5);
-    const fastLerp = reducedMotion ? 1 : 1 - Math.exp(-dt * 11);
+    const lerpRate = reducedMotion ? 1 : 1 - Math.exp(-dt * 7.5);
+    const fastLerp = reducedMotion ? 1 : 1 - Math.exp(-dt * 12);
 
     state.blur += (state.targetBlur - state.blur) * lerpRate;
-    if (state.targetBlur === 0 && state.blur < 0.008) {
-      state.blur = 0;
-    }
+    if (state.targetBlur === 0 && state.blur < 0.008) state.blur = 0;
+    if (state.targetBlur === 1 && state.blur > 0.996) state.blur = 1;
+
     state.galleryMode += (state.targetGalleryMode - state.galleryMode) * lerpRate;
     state.fitMode += (state.targetFitMode - state.fitMode) * fastLerp;
     state.mouseX += (state.targetMouseX - state.mouseX) * (lerpRate * 0.65);
@@ -653,17 +676,29 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
     gl.uniform3fv(uniforms.uBgColor, state.bgColor);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+    dirty = false;
+
+    if (!isSettledInReadingMode()) {
+      rafId = requestAnimationFrame(render);
+    }
   }
 
-  resize();
+  const onResize = () => wake();
+  const onVisibility = () => {
+    if (!document.hidden && (state.targetGalleryMode > 0.5 || dirty)) {
+      wake();
+    }
+  };
+
   applyTheme(document.documentElement.dataset.theme === "dark");
-  // Snap initial theme colors immediately on first paint
   state.veilColor = [...state.targetVeilColor];
   state.veilAlpha = state.targetVeilAlpha;
   state.bgColor = [...state.targetBgColor];
+  resize();
+  wake();
 
-  rafId = requestAnimationFrame(render);
-  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("resize", onResize, { passive: true });
+  document.addEventListener("visibilitychange", onVisibility);
 
   return {
     setPhotos,
@@ -675,8 +710,9 @@ export function createCinemaRenderer(canvas, { reducedMotion = false } = {}) {
     applyTheme,
     getIndex: () => currentIndex,
     destroy() {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     },
   };
 }
