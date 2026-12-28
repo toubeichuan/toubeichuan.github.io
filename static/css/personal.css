@@ -364,19 +364,15 @@ body.gallery-mode .theme-mode:hover {
 .sidebar-photo {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
+  object-position: center top;
   height: auto;
   border-radius: 12px;
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.sidebar-photo-frame:hover .sidebar-photo-frame picture {
-  display: block;
-  width: 100%;
-}
-
-.sidebar-photo {
+.sidebar-photo-frame:hover .sidebar-photo {
   transform: scale(1.02);
 }
 
